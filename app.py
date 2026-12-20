@@ -8,6 +8,7 @@ import time
 from collections import defaultdict, deque
 
 import gradio as gr
+import pandas as pd
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -62,11 +63,24 @@ def fresh_mailbox():
     return Mailbox.from_disk("inbox", fresh=True)
 
 
-def inbox_rows(mailbox):
-    return [
-        [e["id"], e["from"], e["subject"], e["folder"]]
-        for e in sorted(mailbox.emails.values(), key=lambda e: e["id"])
-    ]
+def _short(text, n):
+    return text if len(text) <= n else text[: n - 1].rstrip() + "…"
+
+
+def inbox_table(mailbox):
+    """The inbox as a styled table. Long senders and subjects are shortened so
+    the folder column always fits, and filed emails are highlighted."""
+    df = pd.DataFrame(
+        [
+            [e["id"], _short(e["from"], 24), _short(e["subject"], 30), e["folder"]]
+            for e in sorted(mailbox.emails.values(), key=lambda e: e["id"])
+        ],
+        columns=["id", "from", "subject", "folder"],
+    )
+    return df.style.map(
+        lambda f: "" if f == "inbox" else "background-color: #dcfce7; color: #166534; font-weight: 600",
+        subset=["folder"],
+    )
 
 
 def drafts_md(mailbox):
@@ -99,7 +113,7 @@ def run(request: gr.Request):
     chat = [gr.ChatMessage(role="user", content="Please triage my inbox.")]
 
     def state():
-        return chat, inbox_rows(mailbox), drafts_md(mailbox), flags_md(mailbox), gr.update(interactive=False)
+        return chat, inbox_table(mailbox), drafts_md(mailbox), flags_md(mailbox), gr.update(interactive=False)
 
     if not os.environ.get("OPENAI_API_KEY"):
         chat.append(gr.ChatMessage(role="assistant", content="⚠️ This demo has no OpenAI API key configured."))
@@ -146,13 +160,14 @@ Each run uses its own fresh copy of the sample inbox. Nothing is ever sent. · [
 with gr.Blocks(title="Inbox Zero: email triage agent") as demo:
     gr.Markdown(INTRO)
     with gr.Row():
-        with gr.Column(scale=5):
+        with gr.Column(scale=6):
             inbox = gr.Dataframe(
-                value=inbox_rows(fresh_mailbox()),
-                headers=["id", "from", "subject", "folder"],
+                value=inbox_table(fresh_mailbox()),
+                column_widths=["11%", "33%", "38%", "18%"],
                 label="Inbox",
                 interactive=False,
-                wrap=True,
+                wrap=False,
+                max_height=640,
             )
             run_btn = gr.Button("▶ Run triage", variant="primary", size="lg")
         with gr.Column(scale=6):
