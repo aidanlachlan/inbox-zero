@@ -19,6 +19,8 @@ Built from scratch on OpenAI tool calling (`gpt-4o-mini`), with no agent framewo
 
 ### [▶ Try the live demo](https://huggingface.co/spaces/aidan-lach/inbox-zero)
 
+[![The agent triaging the sample inbox, with each tool call streaming in](docs/demo.gif)](https://huggingface.co/spaces/aidan-lach/inbox-zero)
+
 Press **Run triage** and watch every tool call stream in as the agent decides what to do with each email. Each run gets its own fresh copy of the sample inbox.
 
 > The demo runs on a free Hugging Face Space, which sleeps when idle. If it's asleep, give it about 30 seconds to wake up.
@@ -99,6 +101,8 @@ tools.py          JSON schemas describing the tools to the model
 app.py            Gradio web UI, with rate limiting
 inbox/            the sample inbox, one JSON file per email
 ```
+
+`./deploy.sh` publishes the latest commit to the Hugging Face Space.
 
 Adding a tool takes three changes: a schema in `tools.py`, a method on `Mailbox`, and an entry in `Mailbox.functions()`.
 
