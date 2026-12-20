@@ -4,6 +4,7 @@ TOOLS = [
         "function": {
             "name": "list_emails",
             "description": "List every email: id | from | subject | folder. Bodies are not shown.",
+            "parameters": {"type": "object", "properties": {}},
         }
     },
     {
@@ -35,13 +36,14 @@ TOOLS = [
         "function": {
             "name": "get_folders",
             "description": "List every folder currently in use.",
+            "parameters": {"type": "object", "properties": {}},
         }
     },
     {
         "type": "function",
         "function": {
             "name": "draft_reply",
-            "description": "Save a draft reply for a human to review. Use this whenever a real person asked a question or is waiting for an asnwer. Nothing is ever sent.",
+            "description": "Save a draft reply for a human to review. Use this whenever a real person asked a question or is waiting for an answer. Nothing is ever sent.",
             "parameters": {
                 "type": "object",
                 "properties": {"email_id": {"type": "string"}, "body": {"type": "string"}},
